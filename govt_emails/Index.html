@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <base target="_top">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <style>
+    body {
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-start;
+      align-items: center;
+      padding: 40px 20px;
+      min-height: 100vh;
+      margin: 0;
+      font-family: Arial, sans-serif;
+      background-color: #f9f9f9;
+      box-sizing: border-box;
+    }
+
+    h1 {
+      color: #333;
+      font-size: 30px;
+      margin-bottom: 40px;
+      text-align: center;
+    }
+
+    button {
+      padding: 25px;
+      font-size: 24px;
+      border: none;
+      border-radius: 10px;
+      cursor: pointer;
+      transition: transform 0.2s;
+      margin: 20px 0;
+      width: 100%;
+      max-width: 550px;
+      text-align: center;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    button:hover {
+      transform: scale(1.03);
+    }
+
+    /* Button Colors */
+    #sendBESCOMEmailButton {
+      background-color: #1f8fff; /* Neon blue */
+      color: white;
+    }
+
+    #sendBBPMEmailButton {
+      background-color: #fffb00; /* Neon yellow */
+      color: #333;
+    }
+
+    #sendRoadImprovementEmailButton {
+      background-color: white;
+      color: #333;
+      border: 2px solid #ccc;
+    }
+
+    #sendDogInjectionEmailButton {
+      background-color: #a0522d; /* Saddle brown */
+      color: white;
+    }
+
+    p#status {
+      margin-top: 30px;
+      color: #555;
+      font-size: 18px;
+      text-align: center;
+      max-width: 90%;
+    }
+  </style>
+</head>
+<body>
+  <h1>📩 NJPD EMAILS</h1>
+
+  <button id="sendBESCOMEmailButton">⚡ Send BESCOM Email</button>
+  <button id="sendBBPMEmailButton">💡 Send BBMP - Street Light Email</button>
+  <button id="sendRoadImprovementEmailButton">🚧 Send BBMP - Road Improvement Email</button>
+  <button id="sendDogInjectionEmailButton">🐶 Send BBMP - Dog Injection Email</button>
+
+  <p id="status"></p>
+
+  <script>
+    document.getElementById('sendBESCOMEmailButton').onclick = function() {
+      google.script.run.withSuccessHandler(function(response) {
+        document.getElementById('status').innerText = response;
+      }).sendBESCOMEmail();
+    };
+
+    document.getElementById('sendBBPMEmailButton').onclick = function() {
+      google.script.run.withSuccessHandler(function(response) {
+        document.getElementById('status').innerText = response;
+      }).sendBBPMEmail();
+    };
+
+    document.getElementById('sendRoadImprovementEmailButton').onclick = function() {
+      google.script.run.withSuccessHandler(function(response) {
+        document.getElementById('status').innerText = response;
+      }).sendRoadImprovementEmail();
+    };
+
+    document.getElementById('sendDogInjectionEmailButton').onclick = function() {
+      google.script.run.withSuccessHandler(function(response) {
+        document.getElementById('status').innerText = response;
+      }).sendDogInjectionEmail();
+    };
+  </script>
+</body>
+</html>

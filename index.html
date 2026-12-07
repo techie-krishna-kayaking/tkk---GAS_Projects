@@ -1,0 +1,902 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0" />
+  <title>KriSu Family Expense 💚</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet" />
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chartjs-plugin-datalabels@2.2.0/dist/chartjs-plugin-datalabels.min.js"></script>
+
+  <style>
+    :root {
+      --g1: #00c853; --g2: #1b5e20; --g3: #43a047;
+      --g4: #e8f5e9; --g5: #b9f6ca; --accent: #00e676;
+      --gold: #ffd600; --red: #ef5350;
+      --bg: #f0faf3; --card: #ffffff;
+      --text: #1b2d1f; --muted: #6b8f71; --border: #c8e6c9;
+      --shadow: 0 4px 24px rgba(0,150,60,0.10);
+      --shadow-lg: 0 8px 40px rgba(0,150,60,0.16);
+      --radius: 18px; --radius-sm: 10px;
+      --font: 'Nunito', sans-serif;
+      --mono: 'Space Mono', monospace;
+    }
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
+    body {
+      font-family: var(--font);
+      background: var(--bg); color: var(--text);
+      min-height: 100vh; overflow-x: hidden;
+    }
+    body::before {
+      content: ''; position: fixed; inset: 0; pointer-events: none; z-index: 0;
+      background:
+        radial-gradient(ellipse 80% 50% at 10% 10%, rgba(0,200,83,0.08) 0%, transparent 60%),
+        radial-gradient(ellipse 60% 40% at 90% 80%, rgba(67,160,71,0.07) 0%, transparent 60%);
+    }
+
+    .app-wrapper {
+      position: relative; z-index: 1;
+      max-width: 720px; margin: 0 auto;
+      padding: 0 16px 120px;
+    }
+
+    /* HEADER */
+    .app-header { text-align: center; padding: 32px 16px 24px; }
+    .app-header .logo {
+      display: inline-flex; align-items: center; gap: 10px;
+      background: linear-gradient(135deg, var(--g1), var(--g2));
+      padding: 10px 22px; border-radius: 50px; margin-bottom: 14px;
+      box-shadow: 0 4px 20px rgba(0,200,83,0.3);
+    }
+    .app-header .logo span { font-size: 1.5rem; font-weight: 900; color: #fff; letter-spacing: -0.5px; }
+    .app-header h1 {
+      font-size: clamp(1.5rem, 5vw, 2rem); font-weight: 900;
+      background: linear-gradient(135deg, var(--g2), var(--g1));
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text;
+    }
+    .app-header p { color: var(--muted); font-size: 0.9rem; margin-top: 6px; font-weight: 600; }
+
+    /* CARDS */
+    .card {
+      background: var(--card); border-radius: var(--radius);
+      box-shadow: var(--shadow); border: 1.5px solid var(--border);
+      padding: 24px 20px; margin-bottom: 20px;
+      transition: box-shadow 0.3s;
+    }
+    .card:hover { box-shadow: var(--shadow-lg); }
+    .card-title {
+      font-size: 1rem; font-weight: 800; color: var(--g2);
+      margin-bottom: 18px; display: flex; align-items: center; gap: 8px;
+    }
+    .card-title::after {
+      content: ''; flex: 1; height: 2px;
+      background: linear-gradient(to right, var(--g5), transparent); border-radius: 2px;
+    }
+
+    /* FORM */
+    .form-group { margin-bottom: 16px; }
+    label {
+      display: block; font-size: 0.78rem; font-weight: 800;
+      color: var(--muted); text-transform: uppercase;
+      letter-spacing: 0.8px; margin-bottom: 6px;
+    }
+    .input-wrap { position: relative; }
+    .input-icon {
+      position: absolute; left: 14px; top: 50%; transform: translateY(-50%);
+      font-size: 1.1rem; pointer-events: none; z-index: 1;
+    }
+    input, select, textarea {
+      width: 100%; background: var(--g4); border: 2px solid var(--border);
+      border-radius: var(--radius-sm); padding: 14px 16px 14px 44px;
+      font-family: var(--font); font-size: 1rem; font-weight: 600;
+      color: var(--text); outline: none;
+      transition: border-color 0.25s, box-shadow 0.25s, background 0.25s;
+      -webkit-appearance: none; appearance: none;
+    }
+    input:focus, select:focus, textarea:focus {
+      border-color: var(--g1); background: #fff;
+      box-shadow: 0 0 0 4px rgba(0,200,83,0.12);
+    }
+    input.no-icon, textarea.no-icon { padding-left: 16px; }
+    select {
+      cursor: pointer;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%236b8f71' stroke-width='2' fill='none' stroke-linecap='round'/%3E%3C/svg%3E");
+      background-repeat: no-repeat; background-position: right 14px center; padding-right: 40px;
+    }
+    textarea { resize: vertical; min-height: 72px; line-height: 1.5; }
+    .price-prefix {
+      position: absolute; left: 14px; top: 50%; transform: translateY(-50%);
+      font-weight: 900; color: var(--g2); font-size: 1.1rem;
+      font-family: var(--mono); pointer-events: none; z-index: 1;
+    }
+    .price-input { padding-left: 36px !important; font-family: var(--mono) !important; font-size: 1.2rem !important; font-weight: 700 !important; }
+    .field-error { color: var(--red); font-size: 0.78rem; font-weight: 700; margin-top: 5px; display: none; }
+    .field-error.show { display: block; }
+
+    /* RECENT ENTRIES TABLE */
+    .entries-table-wrap {
+      overflow-x: auto;
+      border-radius: var(--radius-sm);
+      border: 1.5px solid var(--border);
+    }
+    table {
+      width: 100%; border-collapse: collapse;
+      font-size: 0.82rem; min-width: 480px;
+    }
+    thead tr { background: linear-gradient(135deg, var(--g2), var(--g3)); }
+    thead th {
+      padding: 10px 12px; text-align: left;
+      color: #fff; font-weight: 800; font-size: 0.72rem;
+      text-transform: uppercase; letter-spacing: 0.5px; white-space: nowrap;
+    }
+    tbody tr { border-bottom: 1px solid var(--border); transition: background 0.15s; }
+    tbody tr:last-child { border-bottom: none; }
+    tbody tr:hover { background: var(--g4); }
+    tbody td { padding: 10px 12px; color: var(--text); font-weight: 600; vertical-align: middle; }
+    .td-price { font-family: var(--mono); font-weight: 700; color: var(--g2); white-space: nowrap; }
+    .td-date { color: var(--muted); font-size: 0.75rem; white-space: nowrap; }
+    .td-comment { color: var(--muted); font-style: italic; max-width: 130px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .cat-badge { display: inline-block; padding: 2px 9px; border-radius: 50px; font-size: 0.72rem; font-weight: 800; white-space: nowrap; }
+    .pay-badge { display: inline-block; padding: 2px 9px; border-radius: 50px; font-size: 0.72rem; font-weight: 800; background: #ede7f6; color: #4527a0; white-space: nowrap; }
+
+    /* STICKY SUBMIT BAR */
+    .submit-bar {
+      position: fixed; bottom: 0; left: 0; right: 0;
+      padding: 12px 20px;
+      background: rgba(240,250,243,0.95);
+      backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
+      border-top: 1.5px solid var(--border);
+      z-index: 100; display: flex; gap: 10px;
+      max-width: 720px; margin: 0 auto;
+    }
+    .btn-submit {
+      flex: 1; background: linear-gradient(135deg, var(--g1), #00a843);
+      color: #fff; border: none; border-radius: 50px;
+      padding: 16px 28px; font-family: var(--font);
+      font-size: 1.05rem; font-weight: 900; cursor: pointer;
+      box-shadow: 0 4px 20px rgba(0,200,83,0.35);
+      transition: transform 0.15s, box-shadow 0.15s;
+      display: flex; align-items: center; justify-content: center; gap: 8px;
+    }
+    .btn-submit:active { transform: scale(0.97); box-shadow: 0 2px 10px rgba(0,200,83,0.25); }
+    .btn-submit:disabled { opacity: 0.6; cursor: not-allowed; transform: none; }
+    .btn-refresh {
+      background: var(--card); color: var(--g2);
+      border: 2px solid var(--border); border-radius: 50px;
+      padding: 16px 20px; font-family: var(--font);
+      font-size: 1rem; font-weight: 800; cursor: pointer;
+      transition: background 0.2s;
+    }
+    .btn-refresh:active { background: var(--g4); }
+
+    /* TOAST */
+    .toast {
+      position: fixed; top: 20px; left: 50%;
+      transform: translateX(-50%) translateY(-80px);
+      background: var(--g2); color: #fff;
+      padding: 14px 24px; border-radius: 50px;
+      font-size: 0.95rem; font-weight: 800; z-index: 999;
+      transition: transform 0.35s cubic-bezier(0.34,1.56,0.64,1);
+      display: flex; align-items: center; gap: 8px;
+      white-space: nowrap; box-shadow: 0 8px 32px rgba(0,0,0,0.2);
+      max-width: 90vw;
+    }
+    .toast.show { transform: translateX(-50%) translateY(0); }
+    .toast.error { background: var(--red); }
+    .toast.success { background: var(--g1); }
+
+    /* SUCCESS BURST */
+    .success-overlay { position: fixed; inset: 0; z-index: 998; pointer-events: none; display: flex; align-items: center; justify-content: center; }
+    .success-burst {
+      width: 120px; height: 120px; border-radius: 50%;
+      background: radial-gradient(circle, var(--accent), var(--g1));
+      display: flex; align-items: center; justify-content: center;
+      font-size: 3.5rem; opacity: 0; transform: scale(0);
+      transition: opacity 0.2s, transform 0.4s cubic-bezier(0.34,1.56,0.64,1);
+      box-shadow: 0 0 60px rgba(0,200,83,0.5);
+    }
+    .success-burst.pop { opacity: 1; transform: scale(1); }
+
+    /* SPINNER */
+    .spinner {
+      width: 36px; height: 36px;
+      border: 3px solid var(--g5); border-top-color: var(--g1);
+      border-radius: 50%; animation: spin 0.7s linear infinite;
+      margin: 24px auto;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+    .loading-state { text-align: center; padding: 20px; color: var(--muted); font-weight: 700; }
+    .empty-state { text-align: center; padding: 28px 16px; color: var(--muted); }
+    .empty-state .ei { font-size: 2.5rem; margin-bottom: 8px; }
+    .empty-state p { font-weight: 700; font-size: 0.9rem; }
+
+    /* STATS */
+    .stats-strip { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-bottom: 20px; }
+    .stat-box {
+      background: var(--card); border: 1.5px solid var(--border);
+      border-radius: var(--radius-sm); padding: 14px 12px;
+      text-align: center; box-shadow: var(--shadow);
+    }
+    .stat-box .sl { font-size: 0.68rem; font-weight: 800; color: var(--muted); text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 4px; }
+    .stat-box .sv { font-family: var(--mono); font-size: clamp(0.85rem, 3vw, 1.1rem); font-weight: 700; color: var(--g2); }
+    .stat-box.hi { background: linear-gradient(135deg, var(--g1), #00a843); border-color: var(--g1); }
+    .stat-box.hi .sl, .stat-box.hi .sv { color: #fff; }
+
+    .section-tag {
+      display: inline-flex; align-items: center; gap: 6px;
+      background: linear-gradient(135deg, var(--g1), var(--g3));
+      color: #fff; font-size: 0.78rem; font-weight: 800;
+      padding: 5px 14px; border-radius: 50px; margin-bottom: 14px;
+      text-transform: uppercase; letter-spacing: 0.5px;
+    }
+
+    /* CHART CONTAINERS */
+    .chart-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-bottom: 20px; }
+    @media (max-width: 480px) { .chart-grid { grid-template-columns: 1fr; } }
+    .chart-card {
+      background: var(--card); border: 1.5px solid var(--border);
+      border-radius: var(--radius); padding: 18px 16px; box-shadow: var(--shadow);
+    }
+    .chart-card h3 { font-size: 0.78rem; font-weight: 800; color: var(--g2); margin-bottom: 14px; text-transform: uppercase; letter-spacing: 0.5px; display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+    .chart-wrap { position: relative; height: 220px; }
+    .chart-wrap-tall { position: relative; height: 300px; }
+    .month-badge { font-size: 0.7rem; font-weight: 800; background: var(--g4); color: var(--g2); padding: 3px 9px; border-radius: 50px; border: 1.5px solid var(--border); margin-left: 4px; }
+
+    @media (max-width: 400px) {
+      .card { padding: 18px 14px; }
+      .chart-wrap { height: 190px; }
+      .stats-strip { grid-template-columns: repeat(3,1fr); gap: 6px; }
+    }
+  </style>
+</head>
+<body>
+
+<div class="success-overlay"><div class="success-burst" id="successBurst">✅</div></div>
+<div class="toast" id="toast" role="alert"></div>
+
+<div class="app-wrapper">
+
+  <!-- HEADER -->
+  <header class="app-header">
+    <div class="logo"><span>Kri💚Su</span></div>
+    <h1>Family Expense Tracker</h1>
+    <p>Track every rupee, stay on budget 🎯</p>
+  </header>
+
+  <!-- EXPENSE FORM -->
+  <div class="card">
+    <div class="card-title">📝 Add Expense</div>
+    <form id="expenseForm" novalidate>
+
+      <div class="form-group">
+        <label for="category">Category</label>
+        <div class="input-wrap">
+          <span class="input-icon">🏷️</span>
+          <select id="category" required>
+            <option value="">Select category…</option>
+            <option value="Grocery">Grocery 🛒</option>
+            <option value="Veg+Flowers">Veg+Flowers 🌸</option>
+            <option value="Dairy">Dairy 🥛</option>
+            <option value="Cloth">Cloth 👕</option>
+            <option value="Med">Med 💊</option>
+            <option value="Hospital">Hospital 🏥</option>
+            <option value="Restaurant">Restaurant 🍽️</option>
+            <option value="Commute">Commute 🚘</option>
+            <option value="Books">Books & Stationary 📚</option>
+            <option value="Trip">Trip ✈️</option>
+            <option value="Electronics">Electronics 🔌</option>
+            <option value="Utilities">Utilities 💡</option>
+            <option value="Subscriptions">Subscriptions 📱</option>
+            <option value="Personal Care">Personal Care 💅</option>
+            <option value="Kids">Kids 🧒</option>
+            <option value="Gifts">Gifts 🎁</option>
+            <option value="Household">Household 🏠</option>
+            <option value="Sports">Sports & Fitness 🏃</option>
+            <option value="Entertainment">Entertainment 🎬</option>
+            <option value="Other">Other 📦</option>
+          </select>
+        </div>
+        <div class="field-error" id="err-category">Please select a category.</div>
+      </div>
+
+      <div class="form-group">
+        <label for="paidVia">Paid Via</label>
+        <div class="input-wrap">
+          <span class="input-icon">💳</span>
+          <select id="paidVia" required>
+            <option value="">Select payment method…</option>
+            <option value="Credit Card">Credit Card 💳</option>
+            <option value="UPI">UPI 📲</option>
+            <option value="Cash">Cash 💵</option>
+            <option value="Bank Transfer">Bank Transfer 🏦</option>
+            <option value="Debit Card">Debit Card 💳</option>
+            <option value="EMI">EMI 📅</option>
+          </select>
+        </div>
+        <div class="field-error" id="err-paidVia">Please select a payment method.</div>
+      </div>
+
+      <div class="form-group">
+        <label for="price">Amount (₹)</label>
+        <div class="input-wrap">
+          <span class="price-prefix">₹</span>
+          <input type="number" id="price" class="price-input" placeholder="0.00" min="0.01" step="0.01" inputmode="decimal" required />
+        </div>
+        <div class="field-error" id="err-price">Enter a valid positive amount.</div>
+      </div>
+
+      <div class="form-group">
+        <label for="comment">Comment (optional)</label>
+        <textarea id="comment" class="no-icon" placeholder="e.g. Weekly groceries from DMart…" maxlength="500"></textarea>
+      </div>
+
+    </form>
+  </div>
+
+  <!-- RECENT ENTRIES TABLE -->
+  <div class="card">
+    <div class="card-title">🕐 Last 15 Entries</div>
+    <div id="recentWrap">
+      <div class="loading-state"><div class="spinner"></div><p>Loading entries…</p></div>
+    </div>
+  </div>
+
+  <!-- DASHBOARD -->
+  <div id="dashboardSection">
+    <div class="loading-state" id="dashLoading">
+      <div class="spinner"></div><p>Loading dashboard…</p>
+    </div>
+    <div id="dashContent" style="display:none;">
+      <div class="stats-strip" id="statsStrip"></div>
+
+      <div class="section-tag">📅 This Month</div>
+      <div class="chart-grid" id="currentMonthCharts"></div>
+
+      <div class="section-tag">🕐 Last Month</div>
+      <div class="chart-grid" id="lastMonthCharts"></div>
+
+      <div class="section-tag">📈 This Year — Month on Month</div>
+      <div class="card" style="padding:16px; margin-bottom:14px;">
+        <div class="card-title">💸 Expenses by Category</div>
+        <div class="chart-wrap-tall"><canvas id="yearlyCategoryChart"></canvas></div>
+      </div>
+      <div class="card" style="padding:16px;">
+        <div class="card-title">💳 Expenses by Payment Method</div>
+        <div class="chart-wrap-tall"><canvas id="yearlyPaidViaChart"></canvas></div>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<!-- STICKY SUBMIT BAR -->
+<div class="submit-bar">
+  <button class="btn-refresh" id="refreshBtn" title="Refresh" aria-label="Refresh">🔄</button>
+  <button class="btn-submit" id="submitBtn" type="button">
+    <span id="submitIcon">💾</span><span id="submitText">Save Expense</span>
+  </button>
+</div>
+
+<script>
+Chart.register(ChartDataLabels);
+
+const MONTHS = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+
+const CAT_COLORS = {
+  'Grocery':        '#00c853',
+  'Veg+Flowers':    '#76ff03',
+  'Dairy':          '#1de9b6',
+  'Cloth':          '#40c4ff',
+  'Med':            '#ff6d00',
+  'Hospital':       '#f50057',
+  'Restaurant':     '#ff4081',
+  'Commute':        '#651fff',
+  'Books':          '#3d5afe',
+  'Trip':           '#00b0ff',
+  'Electronics':    '#aa00ff',
+  'Utilities':      '#ffd740',
+  'Subscriptions':  '#ff6e40',
+  'Personal Care':  '#f48fb1',
+  'Kids':           '#80cbc4',
+  'Gifts':          '#ce93d8',
+  'Household':      '#a5d6a7',
+  'Sports':         '#ffcc02',
+  'Entertainment':  '#ff7043',
+  'Other':          '#90a4ae',
+};
+
+const PAY_COLORS = {
+  'Credit Card':    '#5c6bc0',
+  'UPI':            '#26a69a',
+  'Cash':           '#ffa726',
+  'Bank Transfer':  '#8d6e63',
+  'Debit Card':     '#29b6f6',
+  'EMI':            '#ec407a',
+  'Other':          '#9e9e9e',
+};
+
+const CAT_BG = {
+  'Grocery':'#e8f5e9','Veg+Flowers':'#f1f8e9','Dairy':'#e0f2f1',
+  'Cloth':'#e1f5fe','Med':'#fff3e0','Hospital':'#fce4ec',
+  'Restaurant':'#fce4ec','Commute':'#ede7f6','Books':'#e8eaf6',
+  'Trip':'#e1f5fe','Electronics':'#f3e5f5','Utilities':'#fffde7',
+  'Subscriptions':'#fbe9e7','Personal Care':'#fce4ec','Kids':'#e0f7fa',
+  'Gifts':'#f3e5f5','Household':'#e8f5e9','Sports':'#fffde7',
+  'Entertainment':'#fbe9e7','Other':'#f5f5f5',
+};
+const CAT_TEXT = {
+  'Grocery':'#1b5e20','Veg+Flowers':'#33691e','Dairy':'#004d40',
+  'Cloth':'#01579b','Med':'#e65100','Hospital':'#880e4f',
+  'Restaurant':'#880e4f','Commute':'#311b92','Books':'#1a237e',
+  'Trip':'#01579b','Electronics':'#4a148c','Utilities':'#f57f17',
+  'Subscriptions':'#bf360c','Personal Care':'#880e4f','Kids':'#006064',
+  'Gifts':'#4a148c','Household':'#1b5e20','Sports':'#f57f17',
+  'Entertainment':'#bf360c','Other':'#616161',
+};
+
+let isSubmitting = false;
+let chartInstances = {};
+
+const fmt = (n) => '₹' + Number(n || 0).toLocaleString('en-IN', { maximumFractionDigits: 0 });
+
+function showToast(msg, type = 'success', ms = 3000) {
+  const el = document.getElementById('toast');
+  el.textContent = msg; el.className = `toast ${type} show`;
+  setTimeout(() => { el.className = 'toast'; }, ms);
+}
+
+function showSuccessBurst() {
+  const b = document.getElementById('successBurst');
+  b.classList.add('pop');
+  setTimeout(() => b.classList.remove('pop'), 900);
+}
+
+function gsRun(fnName, ...args) {
+  return new Promise((resolve, reject) => {
+    const runner = google.script.run
+      .withSuccessHandler(resolve)
+      .withFailureHandler(reject);
+    runner[fnName](...args);
+  });
+}
+
+function validateForm() {
+  const cat   = document.getElementById('category').value;
+  const pay   = document.getElementById('paidVia').value;
+  const price = parseFloat(document.getElementById('price').value);
+  const showErr = (id, show) => document.getElementById('err-'+id).classList.toggle('show', show);
+  showErr('category', !cat);
+  showErr('paidVia', !pay);
+  showErr('price', !price || price <= 0 || isNaN(price));
+  return !!(cat && pay && price > 0 && !isNaN(price));
+}
+
+function getDeviceInfo() {
+  const ua = navigator.userAgent;
+  let platform = 'Unknown';
+  if (/android/i.test(ua))           platform = 'Android';
+  else if (/iphone|ipad/i.test(ua))  platform = 'iOS';
+  else if (/windows/i.test(ua))      platform = 'Windows';
+  else if (/mac/i.test(ua))          platform = 'macOS';
+  else if (/linux/i.test(ua))        platform = 'Linux';
+  return { userAgent: ua.slice(0,200), platform, screenSize: `${screen.width}x${screen.height}` };
+}
+
+async function submitExpense() {
+  if (isSubmitting || !validateForm()) return;
+  isSubmitting = true;
+
+  const btn  = document.getElementById('submitBtn');
+  const icon = document.getElementById('submitIcon');
+  const text = document.getElementById('submitText');
+  btn.disabled = true; icon.textContent = '⏳'; text.textContent = 'Saving…';
+
+  const device  = getDeviceInfo();
+  const payload = {
+    category:   document.getElementById('category').value,
+    paidVia:    document.getElementById('paidVia').value,
+    comment:    document.getElementById('comment').value.trim(),
+    price:      parseFloat(document.getElementById('price').value),
+    userAgent:  device.userAgent,
+    platform:   device.platform,
+    screenSize: device.screenSize,
+  };
+
+  try {
+    const result = await gsRun('saveExpense', payload);
+    if (result.success) {
+      showSuccessBurst();
+      showToast('✅ ' + result.message, 'success');
+      document.getElementById('expenseForm').reset();
+      loadRecentEntries();
+      loadDashboard();
+    } else {
+      showToast('❌ ' + (result.error || 'Something went wrong'), 'error');
+    }
+  } catch (err) {
+    showToast('❌ Script error: ' + err.message, 'error');
+    console.error(err);
+  } finally {
+    btn.disabled = false; icon.textContent = '💾'; text.textContent = 'Save Expense';
+    isSubmitting = false;
+  }
+}
+
+async function loadRecentEntries() {
+  const wrap = document.getElementById('recentWrap');
+  wrap.innerHTML = '<div class="loading-state"><div class="spinner"></div><p>Loading…</p></div>';
+
+  try {
+    const result = await gsRun('getRecentEntries');
+    if (!result.success) throw new Error(result.error);
+
+    const rows = result.data;
+    if (!rows || rows.length === 0) {
+      wrap.innerHTML = `<div class="empty-state"><div class="ei">📭</div><p>No entries yet. Add your first expense!</p></div>`;
+      return;
+    }
+
+    const tbody = rows.map(r => {
+      const catBg   = CAT_BG[r.category]   || '#f5f5f5';
+      const catText = CAT_TEXT[r.category]  || '#616161';
+      const comment = r.comment
+        ? `<span title="${escHtml(r.comment)}">${escHtml(r.comment.slice(0,22))}${r.comment.length>22?'…':''}</span>`
+        : '<span style="color:#ccc">—</span>';
+      return `
+        <tr>
+          <td class="td-date">${escHtml(r.date)}</td>
+          <td><span class="cat-badge" style="background:${catBg};color:${catText};">${escHtml(r.category)}</span></td>
+          <td><span class="pay-badge">${escHtml(r.paidVia)}</span></td>
+          <td class="td-comment">${comment}</td>
+          <td class="td-price">${fmt(r.price)}</td>
+        </tr>`;
+    }).join('');
+
+    wrap.innerHTML = `
+      <div class="entries-table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Date</th><th>Category</th><th>Paid Via</th><th>Comment</th><th>Amount</th>
+            </tr>
+          </thead>
+          <tbody>${tbody}</tbody>
+        </table>
+      </div>`;
+
+  } catch (err) {
+    wrap.innerHTML = `<div class="empty-state"><div class="ei">⚠️</div><p>Could not load entries.<br>${err.message}</p></div>`;
+    console.error('loadRecentEntries error:', err);
+  }
+}
+
+function escHtml(s) {
+  return String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+}
+
+async function loadDashboard() {
+  document.getElementById('dashLoading').style.display = 'block';
+  document.getElementById('dashContent').style.display = 'none';
+
+  try {
+    const [monthly, yearly] = await Promise.all([
+      gsRun('getMonthlyData'),
+      gsRun('getYearlyData'),
+    ]);
+
+    if (!monthly.success) throw new Error(monthly.error);
+    if (!yearly.success)  throw new Error(yearly.error);
+
+    renderStats(monthly.data);
+    renderMonthCharts('currentMonthCharts', monthly.data.currentMonth, 'This Month');
+    renderMonthCharts('lastMonthCharts',    monthly.data.lastMonth,    'Last Month');
+    renderYearlyCharts(yearly.data);
+
+    document.getElementById('dashLoading').style.display = 'none';
+    document.getElementById('dashContent').style.display  = 'block';
+
+  } catch (err) {
+    document.getElementById('dashLoading').innerHTML =
+      `<div class="empty-state"><div class="ei">⚠️</div><p>Could not load dashboard.<br>${err.message}</p></div>`;
+    console.error('loadDashboard error:', err);
+  }
+}
+
+function renderStats(data) {
+  const now   = new Date();
+  const curMo = MONTHS[now.getMonth()];
+  const lstMo = MONTHS[new Date(now.getFullYear(), now.getMonth()-1, 1).getMonth()];
+  const diff  = data.lastMonth.total > 0
+    ? (((data.currentMonth.total - data.lastMonth.total) / data.lastMonth.total) * 100).toFixed(1) + '%'
+    : '—';
+  const diffColor = data.currentMonth.total > data.lastMonth.total ? '#ef5350' : '#00c853';
+
+  document.getElementById('statsStrip').innerHTML = `
+    <div class="stat-box hi">
+      <div class="sl">📅 ${curMo}</div>
+      <div class="sv">${fmt(data.currentMonth.total)}</div>
+    </div>
+    <div class="stat-box">
+      <div class="sl">🕐 ${lstMo}</div>
+      <div class="sv">${fmt(data.lastMonth.total)}</div>
+    </div>
+    <div class="stat-box">
+      <div class="sl">📊 vs Last</div>
+      <div class="sv" style="color:${diffColor}">${diff}</div>
+    </div>`;
+}
+
+function renderMonthCharts(containerId, data, label) {
+  const el = document.getElementById(containerId);
+  if (!data || data.total === 0) {
+    el.innerHTML = `<div class="chart-card" style="grid-column:1/-1;"><div class="empty-state"><div class="ei">📭</div><p>No data for ${label}</p></div></div>`;
+    return;
+  }
+  el.innerHTML = `
+    <div class="chart-card">
+      <h3>By Category <span class="month-badge">${label}</span></h3>
+      <div class="chart-wrap"><canvas id="${containerId}_cat"></canvas></div>
+    </div>
+    <div class="chart-card">
+      <h3>By Payment <span class="month-badge">${label}</span></h3>
+      <div class="chart-wrap"><canvas id="${containerId}_pay"></canvas></div>
+    </div>`;
+  buildPie(`${containerId}_cat`, data.byCategory, CAT_COLORS, data.total);
+  buildPie(`${containerId}_pay`, data.byPaidVia,  PAY_COLORS, data.total);
+}
+
+// ─── DONUT CHART ───────────────────────────────────────────
+function buildPie(canvasId, dataObj, colorMap, total) {
+  if (chartInstances[canvasId]) { chartInstances[canvasId].destroy(); delete chartInstances[canvasId]; }
+
+  const entries = Object.entries(dataObj)
+    .filter(([,v]) => v > 0)
+    .sort(([,a],[,b]) => b - a);
+
+  if (!entries.length) return;
+
+  const labels = entries.map(([k]) => k);
+  const values = entries.map(([,v]) => v);
+  const colors = labels.map(l => colorMap[l] || '#90a4ae');
+
+  const ctx = document.getElementById(canvasId).getContext('2d');
+
+  chartInstances[canvasId] = new Chart(ctx, {
+    type: 'doughnut',
+    data: {
+      labels,
+      datasets: [{
+        data: values,
+        backgroundColor: colors,
+        borderWidth: 3,
+        borderColor: '#ffffff',
+        hoverBorderWidth: 4,
+        hoverBorderColor: '#ffffff',
+        hoverOffset: 8,
+      }]
+    },
+    options: {
+      responsive: true,
+      maintainAspectRatio: false,
+      cutout: '60%',
+      animation: {
+        animateRotate: true,
+        animateScale: true,
+        duration: 800,
+        easing: 'easeInOutQuart',
+      },
+      plugins: {
+        legend: { display: false },
+        datalabels: {
+          display: (ctx) => {
+            const v = ctx.dataset.data[ctx.dataIndex];
+            return (v / total) * 100 >= 6;
+          },
+          color: '#ffffff',
+          font: { family: 'Nunito', size: 10, weight: '800' },
+          textShadowBlur: 4,
+          textShadowColor: 'rgba(0,0,0,0.4)',
+          formatter: (v) => ((v / total) * 100).toFixed(0) + '%',
+        },
+        tooltip: {
+          backgroundColor: 'rgba(27,45,31,0.92)',
+          titleFont: { family: 'Nunito', size: 12, weight: '800' },
+          bodyFont: { family: 'Space Mono', size: 11 },
+          padding: 10,
+          cornerRadius: 10,
+          callbacks: {
+            label: (c) => ` ${fmt(c.raw)}  (${((c.raw / total) * 100).toFixed(1)}%)`,
+          },
+        },
+      },
+    },
+    plugins: [ChartDataLabels, {
+      id: 'centerText',
+      afterDraw(chart) {
+        const { ctx, chartArea: { left, right, top, bottom } } = chart;
+        const cx = (left + right) / 2;
+        const cy = (top + bottom) / 2;
+        ctx.save();
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.font = '700 10px Nunito';
+        ctx.fillStyle = '#6b8f71';
+        ctx.fillText('TOTAL', cx, cy - 10);
+        ctx.font = '800 13px Space Mono';
+        ctx.fillStyle = '#1b5e20';
+        ctx.fillText(fmt(total), cx, cy + 7);
+        ctx.restore();
+      }
+    }],
+  });
+}
+
+// ─── YEARLY STACKED BAR + OVERLAY LINE ────────────────────
+// KEY FIX: line uses yAxisID 'y2' (separate, hidden axis, NOT stacked)
+// so its values never get added on top of the stacked bars.
+// Both charts now show the same correct monthly totals on the line.
+function renderYearlyCharts(data) {
+  buildYearlyChart('yearlyCategoryChart', data.months, data.categories, data.categoryByMonth, CAT_COLORS);
+  buildYearlyChart('yearlyPaidViaChart',  data.months, data.paidVias,   data.paidViaByMonth,  PAY_COLORS);
+}
+
+function buildYearlyChart(canvasId, months, groups, byMonth, colorMap) {
+  if (chartInstances[canvasId]) { chartInstances[canvasId].destroy(); delete chartInstances[canvasId]; }
+  const ctx = document.getElementById(canvasId).getContext('2d');
+
+  // Compute true monthly totals (sum of all groups for each month)
+  const monthlyTotals = months.map(m =>
+    groups.reduce((s, g) => s + ((byMonth[m] && byMonth[m][g]) || 0), 0)
+  );
+
+  // Only include groups that have at least one non-zero month
+  const activeGroups = groups.filter(g =>
+    months.some(m => byMonth[m] && byMonth[m][g] > 0)
+  );
+
+  // Bar datasets — all on stacked 'y' axis
+  const barDatasets = activeGroups.map(g => ({
+    type: 'bar',
+    label: g,
+    data: months.map(m => (byMonth[m] && byMonth[m][g]) || 0),
+    backgroundColor: colorMap[g] || '#9e9e9e',
+    borderRadius: { topLeft: 4, topRight: 4 },
+    borderSkipped: 'bottom',
+    yAxisID: 'y',           // ← stacked axis
+    datalabels: { display: false },
+  }));
+
+  // Line dataset — on its OWN separate 'y2' axis (NOT stacked)
+  // This prevents the line total from being added on top of bar stacks
+  const lineDataset = {
+    type: 'line',
+    label: 'Total',
+    data: monthlyTotals,
+    borderColor: '#00c853',
+    backgroundColor: 'transparent',
+    borderWidth: 2.5,
+    pointBackgroundColor: '#ffffff',
+    pointBorderColor: '#00c853',
+    pointBorderWidth: 2.5,
+    pointRadius: 5,
+    pointHoverRadius: 7,
+    pointHoverBackgroundColor: '#00c853',
+    tension: 0.4,
+    fill: false,
+    yAxisID: 'y2',          // ← SEPARATE hidden axis, not stacked
+    order: 0,               // draw on top
+    datalabels: {
+      display: (ctx) => ctx.dataset.data[ctx.dataIndex] > 0,
+      anchor: 'end',
+      align: 'top',
+      offset: 4,
+      color: '#1b5e20',
+      font: { family: 'Space Mono', size: 8, weight: '700' },
+      formatter: (v) => v >= 1000 ? '₹' + (v / 1000).toFixed(1) + 'k' : v > 0 ? '₹' + v : '',
+      backgroundColor: 'rgba(255,255,255,0.85)',
+      borderRadius: 4,
+      padding: { left: 3, right: 3, top: 1, bottom: 1 },
+    },
+  };
+
+  chartInstances[canvasId] = new Chart(ctx, {
+    data: {
+      labels: months,
+      datasets: [...barDatasets, lineDataset],
+    },
+    options: {
+      responsive: true,
+      maintainAspectRatio: false,
+      animation: { duration: 900, easing: 'easeInOutQuart' },
+      interaction: { mode: 'index', intersect: false },
+      scales: {
+        x: {
+          stacked: true,
+          grid: { display: false },
+          border: { display: false },
+          ticks: {
+            font: { family: 'Nunito', size: 11, weight: '700' },
+            color: '#6b8f71',
+            padding: 4,
+          },
+        },
+        y: {
+          stacked: true,                      // ← bars stack here
+          grid: { color: 'rgba(0,0,0,0.05)', lineWidth: 1 },
+          border: { display: false, dash: [4, 4] },
+          ticks: {
+            font: { family: 'Space Mono', size: 9 },
+            color: '#6b8f71',
+            padding: 6,
+            callback: (v) => v >= 1000 ? '₹' + (v / 1000) + 'k' : '₹' + v,
+          },
+        },
+        y2: {
+          display: false,                     // ← hidden; only used by the line
+          stacked: false,                     // ← NOT stacked — this is the fix
+          grid: { display: false },
+          ticks: { display: false },
+          // Mirror y-axis range so line visually aligns with bar heights
+          min: 0,
+        },
+      },
+      plugins: {
+        legend: {
+          position: 'bottom',
+          labels: {
+            boxWidth: 10, boxHeight: 10,
+            borderRadius: 3, useBorderRadius: true,
+            font: { family: 'Nunito', size: 10, weight: '700' },
+            color: '#1b2d1f',
+            padding: 10,
+            filter: (item) => item.text !== 'Total', // hide Total from legend
+          },
+        },
+        tooltip: {
+          backgroundColor: 'rgba(27,45,31,0.92)',
+          titleFont: { family: 'Nunito', size: 12, weight: '800' },
+          bodyFont: { family: 'Space Mono', size: 10 },
+          padding: 12,
+          cornerRadius: 12,
+          boxPadding: 4,
+          callbacks: {
+            // Skip the "Total" line entry — show it only in footer
+            label: (c) => c.dataset.label === 'Total' ? null : ` ${c.dataset.label}: ${fmt(c.raw)}`,
+            footer: (items) => {
+              const tot = items
+                .filter(i => i.dataset.type === 'bar')
+                .reduce((s, i) => s + i.raw, 0);
+              return tot > 0 ? `  Total: ${fmt(tot)}` : '';
+            },
+          },
+        },
+      },
+    },
+    plugins: [ChartDataLabels],
+  });
+}
+
+// ─── Events ───────────────────────────────────────────────
+document.getElementById('submitBtn').addEventListener('click', submitExpense);
+document.getElementById('refreshBtn').addEventListener('click', () => {
+  showToast('🔄 Refreshing…', 'success', 1500);
+  loadRecentEntries();
+  loadDashboard();
+});
+['category', 'paidVia', 'price'].forEach(id => {
+  document.getElementById(id).addEventListener('change', () =>
+    document.getElementById('err-' + id).classList.remove('show'));
+});
+document.getElementById('price').addEventListener('input', () =>
+  document.getElementById('err-price').classList.remove('show'));
+
+// ─── Init ──────────────────────────────────────────────────
+loadRecentEntries();
+loadDashboard();
+</script>
+
+</body>
+</html>

@@ -1,0 +1,102 @@
+<style>
+    .govt-emails-module { display: flex; flex-direction: column; align-items: center; padding: 32px 20px; font-family: Arial, sans-serif; }
+    .govt-emails-module h1 {
+      color: #edf5ef;
+      font-size: 30px;
+      margin-bottom: 40px;
+      text-align: center;
+    }
+
+    .govt-emails-module button {
+      padding: 18px 14px;
+      font-size: clamp(16px, 5vw, 24px);
+      border: none;
+      border-radius: 10px;
+      cursor: pointer;
+      transition: transform 0.2s;
+      margin: 20px 0;
+      width: 100%;
+      max-width: 550px;
+      text-align: center;
+      white-space: normal;
+    }
+
+    .govt-emails-module button:hover {
+      transform: scale(1.03);
+    }
+
+    /* Button Colors */
+    #sendBESCOMEmailButton {
+      background-color: #1769aa;
+      color: white;
+    }
+
+    #sendBBPMEmailButton {
+      background-color: #ffd740;
+      color: #171717;
+    }
+
+    #sendRoadImprovementEmailButton {
+      background-color: #29352e;
+      color: #f1f5f2;
+      border: 2px solid #66766b;
+    }
+
+    #sendDogInjectionEmailButton {
+      background-color: #854326;
+      color: white;
+    }
+
+    p#emailStatus {
+      margin-top: 30px;
+      color: #c3d0c6;
+      font-size: 18px;
+      text-align: center;
+      max-width: 90%;
+    }
+    .govt-emails-module button:focus-visible { outline: 3px solid #ffd54f; outline-offset: 3px; }
+    .govt-emails-module button:disabled { opacity: .7; cursor: wait; }
+  </style>
+<section class="govt-emails-module">
+  <h1>📩 NJPD EMAILS</h1>
+
+  <button id="sendBESCOMEmailButton">⚡ Send BESCOM Email</button>
+  <button id="sendBBPMEmailButton">💡 Send BBMP - Street Light Email</button>
+  <button id="sendRoadImprovementEmailButton">🚧 Send BBMP - Road Improvement Email</button>
+  <button id="sendDogInjectionEmailButton">🐶 Send BBMP - Dog Injection Email</button>
+
+  <p id="emailStatus" role="status" aria-live="polite"></p>
+
+  <script>
+    function runEmail(functionName, button) {
+      const status = document.getElementById('emailStatus');
+      button.disabled = true;
+      status.style.color = '#c3d0c6';
+      status.textContent = 'Sending email…';
+      const runner = google.script.run
+        .withSuccessHandler(function(response) {
+          button.disabled = false;
+          status.textContent = response;
+        })
+        .withFailureHandler(function(error) {
+          button.disabled = false;
+          status.style.color = '#ff8a80';
+          status.textContent = 'Could not send email: ' + (error.message || error);
+        });
+      runner[functionName]();
+    }
+
+    document.getElementById('sendBESCOMEmailButton').onclick = function() {
+      runEmail('sendBESCOMEmail', this);
+    };
+    document.getElementById('sendBBPMEmailButton').onclick = function() {
+      runEmail('sendBBPMEmail', this);
+    };
+    document.getElementById('sendRoadImprovementEmailButton').onclick = function() {
+      runEmail('sendRoadImprovementEmail', this);
+    };
+    document.getElementById('sendDogInjectionEmailButton').onclick = function() {
+      runEmail('sendDogInjectionEmail', this);
+    };
+  </script>
+</section>

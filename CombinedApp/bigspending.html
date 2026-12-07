@@ -1,0 +1,262 @@
+<style>
+      .bigspending-module { padding: 24px 16px; }
+      .bigspending-module .container {
+        color-scheme: dark;
+        color: #f4edcf;
+        background: #211f18;
+        padding: clamp(20px, 5vw, 50px);
+        border-radius: 12px;
+        box-shadow: 0px 0px 18px rgba(255, 215, 0, 0.4); /* golden glow */
+        width: min(840px, 100%);
+        margin: 0 auto;
+        border: 2px solid #b89a38;
+      }
+
+      .bigspending-module h2 {
+        text-align: center;
+        color: #f1d56b;
+        margin-bottom: 30px;
+        font-size: 28px; /* increased font size */
+      }
+
+      .bigspending-module label {
+        font-weight: bold;
+        display: block;
+        margin-top: 12px;
+        color: #e8dcae;
+        font-size: 16px;
+      }
+
+      .bigspending-module input, .bigspending-module select {
+        width: 100%;
+        padding: 10px;
+        margin-top: 6px;
+        box-sizing: border-box;
+        border-radius: 4px;
+        background: #151915;
+        color: #f4f7f4;
+        border: 1px solid #59645b;
+        font-size: 16px;
+      }
+
+      .bigspending-module button {
+        margin-top: 25px;
+        width: 100%;
+        padding: 14px;
+        background-color: #ffc107; /* rich yellow */
+        color: #000;
+        border: none;
+        font-size: 18px;
+        font-weight: bold;
+        cursor: pointer;
+      }
+
+      .bigspending-module button:hover {
+        background-color: #e0ad00;
+      }
+      .bigspending-module button:disabled,
+      .bigspending-module button:disabled:hover {
+        background-color: #424743;
+        color: #e0e5e1;
+        cursor: not-allowed;
+      }
+      #bigStatus { text-align: center; color: #f1d56b; min-height: 20px; }
+      .big-saved-mark {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 4px;
+        margin: 20px auto 4px;
+        color: #f1d56b;
+        text-align: center;
+      }
+      .big-saved-mark[hidden] { display: none; }
+      .big-saved-tick {
+        color: #ffd400;
+        font-size: clamp(88px, 24vw, 150px);
+        font-weight: 900;
+        line-height: .9;
+        text-shadow: 0 3px 0 #c9a900, 0 7px 16px rgba(90, 70, 0, .22);
+      }
+      @media (max-width: 600px) {
+        .bigspending-module .container { padding: 20px; }
+        .bigspending-module h2 { font-size: 22px; }
+      }
+</style>
+<section class="bigspending-module">
+    <div class="container">
+      <h2>JAI JAGANNATH - BADA THAKURA</h2>
+      <form id="bigExpenseForm">
+        <label for="bigDate">Date:</label>
+        <input type="date" id="bigDate" name="date" required>
+
+        <label for="bigMainCat">Main Category:</label>
+        <select id="bigMainCat" name="mainCat" required>
+          <option value="" selected disabled>Select a main category</option>
+          <option value="Electronics Purchase">Electronics Purchase</option>
+          <option value="Gold Purchase">Gold Purchase</option>
+          <option value="House Purchase">House Purchase</option>
+          <option value="Stock Purchase">Stock Purchase</option>
+        </select>
+
+        <label for="bigSubCat">Sub Category:</label>
+        <select id="bigSubCat" name="subCat" required disabled>
+          <option value="">Select a main category first</option>
+        </select>
+
+        <label for="bigPaidBy">Paid By:</label>
+        <select id="bigPaidBy" name="paidBy" required>
+          <option value="Krishna" selected>Krishna</option>
+          <option value="Anu">Anu</option>
+          <option value="Manamohan">Manamohan</option>
+          <option value="Sudevi">Sudevi</option>
+        </select>
+
+        <label for="bigPaidTo">Paid To:</label>
+        <input type="text" id="bigPaidTo" name="paidTo">
+
+        <label for="bigPaidVia">Paid Via:</label>
+        <select id="bigPaidVia" name="paidVia" required>
+          <option value="Bank" selected>Bank</option>
+          <option value="CC">CC</option>
+          <option value="CASH">CASH</option>
+          <option value="CHEQUE">CHEQUE</option>
+          <option value="IMPS">IMPS</option>
+          <option value="NEFT">NEFT</option>
+          <option value="RTGS">RTGS</option>
+          <option value="UPI">UPI</option>
+        </select>
+
+        <label for="bigTxnNo">Transaction No.:</label>
+        <input type="text" id="bigTxnNo" name="txnNo">
+
+        <label for="bigComment">Comment:</label>
+        <input type="text" id="bigComment" name="comment">
+
+        <label for="bigAmt">Amount (₹ INR):</label>
+        <input type="number" id="bigAmt" name="amt" step="0.01" required>
+
+        <button id="bigSubmitButton" type="submit">Submit</button>
+        <p id="bigStatus" role="status" aria-live="polite"></p>
+        <div class="big-saved-mark" id="bigSavedMark" role="status" aria-live="polite" hidden>
+          <span class="big-saved-tick" aria-hidden="true">✓</span>
+          <strong>Purchase saved successfully</strong>
+        </div>
+      </form>
+    </div>
+
+    <script>
+      function sortDropdown(id) {
+        const select = document.getElementById(id);
+        const options = Array.from(select.options);
+        options.sort((a, b) => a.text.localeCompare(b.text));
+        select.innerHTML = '';
+        options.forEach(opt => select.appendChild(opt));
+      }
+
+      sortDropdown('bigPaidBy');
+      sortDropdown('bigPaidVia');
+      document.getElementById('bigPaidBy').value = 'Krishna';
+      document.getElementById('bigPaidVia').value = 'Bank';
+
+      const bigExpenseForm = document.getElementById('bigExpenseForm');
+      const bigMainCategory = document.getElementById('bigMainCat');
+      const bigSubcategory = document.getElementById('bigSubCat');
+      const bigSubmitButton = document.getElementById('bigSubmitButton');
+      const bigStatus = document.getElementById('bigStatus');
+      const bigSavedMark = document.getElementById('bigSavedMark');
+      let isSavingBigPurchase = false;
+      const subcategoriesByMain = {
+        'Electronics Purchase': ['Mobile', 'Laptop', 'PC', 'Kitchen Gadgets', 'Headphone', 'Watch', 'Other'],
+        'Gold Purchase': ['GRT', 'Malbar', 'Joylukas', 'Other'],
+        'House Purchase': ['NRJD - Prakurti nagar', 'Kempegowda Nagar', 'Modi Garden'],
+        'Stock Purchase': ['US stock (IND money)', 'MF (groww)', 'stocks (zerodha)', 'stocks (fyers)', 'trading (angelone)']
+      };
+
+      function updateBigSubcategories() {
+        const options = subcategoriesByMain[bigMainCategory.value] || [];
+        bigSubcategory.options.length = 0;
+        const placeholder = document.createElement('option');
+        placeholder.value = '';
+        placeholder.textContent = options.length ? 'Select a subcategory' : 'Select a main category first';
+        bigSubcategory.appendChild(placeholder);
+        options.forEach(value => {
+          const option = document.createElement('option');
+          option.value = value;
+          option.textContent = value;
+          bigSubcategory.appendChild(option);
+        });
+        bigSubcategory.disabled = options.length === 0;
+      }
+
+      function clearBigSaveState() {
+        if (isSavingBigPurchase) return;
+        if (!bigSavedMark.hidden) {
+          bigSavedMark.hidden = true;
+          bigSubmitButton.disabled = false;
+        }
+        bigStatus.textContent = '';
+      }
+
+      function setBigFormBusy(busy) {
+        isSavingBigPurchase = busy;
+        bigExpenseForm.querySelectorAll('input, select').forEach(control => {
+          control.disabled = busy;
+        });
+        bigSubmitButton.disabled = busy;
+      }
+
+      updateBigSubcategories();
+      bigMainCategory.addEventListener('change', () => {
+        updateBigSubcategories();
+        clearBigSaveState();
+      });
+      bigExpenseForm.addEventListener('input', clearBigSaveState);
+      bigExpenseForm.addEventListener('change', clearBigSaveState);
+
+      bigExpenseForm.addEventListener('submit', function(e) {
+        e.preventDefault();
+        setBigFormBusy(true);
+        bigSavedMark.hidden = true;
+        bigStatus.textContent = 'Saving…';
+
+        const formData = {
+          date: document.getElementById('bigDate').value,
+          mainCat: document.getElementById('bigMainCat').value,
+          subCat: document.getElementById('bigSubCat').value,
+          paidBy: document.getElementById('bigPaidBy').value,
+          paidTo: document.getElementById('bigPaidTo').value,
+          paidVia: document.getElementById('bigPaidVia').value,
+          txnNo: document.getElementById('bigTxnNo').value,
+          comment: document.getElementById('bigComment').value,
+          amt: parseFloat(document.getElementById('bigAmt').value),
+          userAgent: navigator.userAgent,
+          platform: navigator.platform,
+          screenWidth: screen.width,
+          screenHeight: screen.height,
+          ipAddress: 'Not collected'
+        };
+
+        google.script.run
+          .withSuccessHandler(function(result) {
+            setBigFormBusy(false);
+            if (result && result.success) {
+              bigExpenseForm.reset();
+              document.getElementById('bigPaidBy').value = 'Krishna';
+              document.getElementById('bigPaidVia').value = 'Bank';
+              updateBigSubcategories();
+              bigSubmitButton.disabled = true;
+              bigSavedMark.hidden = false;
+              bigStatus.textContent = result.message;
+            } else {
+              bigStatus.textContent = result && result.error ? result.error : 'Could not save the purchase.';
+            }
+          })
+          .withFailureHandler(function(error) {
+            setBigFormBusy(false);
+            bigStatus.textContent = 'Could not save: ' + (error.message || error);
+          })
+          .submitData(formData);
+      });
+    </script>
+</section>

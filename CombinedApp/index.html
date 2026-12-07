@@ -1,0 +1,226 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <base target="_top">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark">
+  <title>NJPD Family Apps</title>
+  <script defer src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/chartjs-plugin-datalabels@2.2.0/dist/chartjs-plugin-datalabels.min.js"></script>
+  <style>
+    :root {
+      font-family: Arial, sans-serif;
+      color-scheme: dark;
+      color: #edf5ef;
+      background: #101512;
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; min-height: 100vh; background: #101512; color: #edf5ef; }
+    .shell-header {
+      position: sticky;
+      top: 0;
+      z-index: 5;
+      padding: 18px 20px 14px;
+      background: rgba(16, 21, 18, .97);
+      border-bottom: 1px solid #35453a;
+      box-shadow: 0 3px 14px rgba(0, 0, 0, .35);
+      backdrop-filter: blur(8px);
+    }
+    .shell-title { margin: 0 0 14px; color: #b9f6ca; text-align: center; font-size: 1.5rem; }
+    .tabs {
+      display: flex;
+      justify-content: center;
+      gap: 8px;
+      max-width: 1000px;
+      margin: 0 auto;
+    }
+    .tab {
+      flex: 1;
+      max-width: 250px;
+      min-height: 56px;
+      padding: 9px 14px;
+      border: 1px solid #425448;
+      border-radius: 12px;
+      background: #1a211d;
+      color: #e4eee7;
+      font: inherit;
+      text-align: left;
+      cursor: pointer;
+    }
+    .reminder-actions { display: flex; flex-wrap: wrap; gap: 10px; }
+    .reminder-button.secondary { background: #52705b; }
+    .tab strong { display: block; font-size: .95rem; }
+    .tab small { display: block; margin-top: 3px; color: #b0c2b4; font-size: .75rem; }
+    .tab[aria-selected="true"] {
+      border-color: #00c853;
+      background: #176b3b;
+      color: #fff;
+      box-shadow: 0 3px 12px rgba(0, 200, 83, .25);
+    }
+    .tab[aria-selected="true"] small { color: #e7f6eb; }
+    .tab:focus-visible, .reminder-button:focus-visible { outline: 3px solid #ffd54f; outline-offset: 2px; }
+    .tab-panel { display: none; }
+    .tab-panel.active { display: block; }
+    .reminders-panel {
+      width: min(760px, calc(100% - 32px));
+      margin: 36px auto;
+      padding: 28px;
+      border: 1px solid #35453a;
+      border-radius: 16px;
+      background: #1a211d;
+      box-shadow: 0 4px 18px rgba(0, 0, 0, .3);
+    }
+    .reminders-panel h2 { margin: 0 0 8px; color: #b9f6ca; }
+    .reminders-panel p { color: #c3d0c6; line-height: 1.55; }
+    .reminder-button {
+      padding: 13px 20px;
+      border: 0;
+      border-radius: 24px;
+      background: #16803f;
+      color: #fff;
+      font: inherit;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .reminder-button:disabled { opacity: .65; cursor: wait; }
+    #reminderStatus { min-height: 24px; margin-bottom: 0; color: #b9f6ca; }
+    #reminderStatus.error { color: #ff8a80; }
+    .setup-note { margin-top: 22px; font-size: .9rem; }
+    @media (max-width: 680px) {
+      .shell-header { padding: 12px 10px; }
+      .shell-title { margin-bottom: 10px; font-size: 1.2rem; }
+      .tabs { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; }
+      .tab { max-width: none; min-height: 54px; padding: 8px 10px; }
+      .tab strong { font-size: .85rem; }
+      .tab small { font-size: .68rem; }
+      .reminders-panel { margin: 20px auto; padding: 20px; }
+    }
+  </style>
+</head>
+<body>
+  <header class="shell-header">
+    <h1 class="shell-title">🏠 NJPD Family Apps</h1>
+    <nav class="tabs" role="tablist" aria-label="Activities">
+      <button class="tab" id="tab-family" type="button" role="tab" aria-selected="false" aria-controls="panel-family">
+        <strong>💚 Family expenses</strong><small>Record and review spending</small>
+      </button>
+      <button class="tab" id="tab-bigspending" type="button" role="tab" aria-selected="false" aria-controls="panel-bigspending">
+        <strong>🏠 Large purchases</strong><small>Track major purchases</small>
+      </button>
+      <button class="tab" id="tab-reminders" type="button" role="tab" aria-selected="false" aria-controls="panel-reminders">
+        <strong>🔔 Reminders</strong><small>Run due reminders</small>
+      </button>
+      <button class="tab" id="tab-emails" type="button" role="tab" aria-selected="true" aria-controls="panel-emails">
+        <strong>📩 Community emails</strong><small>Send prepared requests</small>
+      </button>
+    </nav>
+  </header>
+
+  <main>
+    <section class="tab-panel" id="panel-family" role="tabpanel" aria-labelledby="tab-family" hidden>
+      <?!= include('family') ?>
+    </section>
+    <section class="tab-panel" id="panel-bigspending" role="tabpanel" aria-labelledby="tab-bigspending" hidden>
+      <?!= include('bigspending') ?>
+    </section>
+    <section class="tab-panel" id="panel-reminders" role="tabpanel" aria-labelledby="tab-reminders" hidden>
+      <div class="reminders-panel">
+        <h2>🔔 Due reminders</h2>
+        <p>Run today’s reminders to send the configured email and Telegram notifications and add calendar events for tasks that are due today.</p>
+        <div class="reminder-actions">
+          <button class="reminder-button" id="runReminders" type="button">Run due reminders now</button>
+          <button class="reminder-button secondary" id="testTelegram" type="button">Test Telegram</button>
+        </div>
+        <p id="reminderStatus" role="status" aria-live="polite"></p>
+        <p class="setup-note">For automatic daily reminders, create a daily time-driven trigger for <code>sendReminders</code>. <code>setupTelegramBot</code> creates the separate one-minute command polling trigger. In the configured group, allowed users can use <code>/bescom</code>, <code>/bbmp_lights</code>, <code>/road_repair</code>, or <code>/dog_injection</code>. Telegram launches the app inside the bot’s private chat: use <code>/app</code> there; a group <code>/app</code> provides a button to continue in that private chat. Use <code>/help</code> for commands or <code>/chatid</code> to check the group ID.</p>
+      </div>
+    </section>
+    <section class="tab-panel active" id="panel-emails" role="tabpanel" aria-labelledby="tab-emails">
+      <?!= include('govt_emails') ?>
+    </section>
+  </main>
+
+  <script>
+    const tabs = Array.from(document.querySelectorAll('.tab'));
+    const panels = Array.from(document.querySelectorAll('.tab-panel'));
+
+    function activateTab(tab) {
+      tabs.forEach(item => {
+        const selected = item === tab;
+        item.setAttribute('aria-selected', String(selected));
+        item.tabIndex = selected ? 0 : -1;
+      });
+      panels.forEach(panel => {
+        const active = panel.id === tab.getAttribute('aria-controls');
+        panel.hidden = !active;
+        panel.classList.toggle('active', active);
+      });
+      document.dispatchEvent(new CustomEvent('appTabShown', {
+        detail: { panelId: tab.getAttribute('aria-controls') }
+      }));
+    }
+
+    tabs.forEach((tab, index) => {
+      tab.addEventListener('click', () => activateTab(tab));
+      tab.addEventListener('keydown', event => {
+        if (event.key !== 'ArrowRight' && event.key !== 'ArrowLeft') return;
+        event.preventDefault();
+        const offset = event.key === 'ArrowRight' ? 1 : -1;
+        const next = tabs[(index + offset + tabs.length) % tabs.length];
+        activateTab(next);
+        next.focus();
+      });
+    });
+
+    document.dispatchEvent(new CustomEvent('appTabShown', {
+      detail: { panelId: document.querySelector('.tab-panel.active').id }
+    }));
+
+    const remindersButton = document.getElementById('runReminders');
+    const telegramTestButton = document.getElementById('testTelegram');
+    const status = document.getElementById('reminderStatus');
+    remindersButton.addEventListener('click', () => {
+      if (!window.confirm('Run today’s reminders now? This can send emails and create calendar events.')) return;
+      remindersButton.disabled = true;
+      status.className = '';
+      status.textContent = 'Checking reminders…';
+      google.script.run
+        .withSuccessHandler(result => {
+          remindersButton.disabled = false;
+          if (result && result.success && result.telegramFailures) {
+            status.className = 'error';
+            status.textContent = `Processed ${result.sent} due reminder(s), but Telegram failed ${result.telegramFailures} time(s): ${result.telegramError}`;
+          } else {
+            status.textContent = result && result.success
+              ? `Reminder run complete. ${result.sent} due reminder(s) processed.`
+              : 'Reminder run completed.';
+          }
+        })
+        .withFailureHandler(error => {
+          remindersButton.disabled = false;
+          status.className = 'error';
+          status.textContent = `Could not run reminders: ${error.message || error}`;
+        })
+        .sendReminders();
+    });
+
+    telegramTestButton.addEventListener('click', () => {
+      telegramTestButton.disabled = true;
+      status.className = '';
+      status.textContent = 'Sending Telegram test…';
+      google.script.run
+        .withSuccessHandler(result => {
+          telegramTestButton.disabled = false;
+          status.textContent = result.message;
+        })
+        .withFailureHandler(error => {
+          telegramTestButton.disabled = false;
+          status.className = 'error';
+          status.textContent = `Telegram test failed: ${error.message || error}`;
+        })
+        .testTelegram();
+    });
+  </script>
+</body>
+</html>

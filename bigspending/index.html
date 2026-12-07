@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html>
+  <head>
+    <base target="_top">
+    <style>
+      body {
+        font-family: Arial, sans-serif;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        background-color: #fff8dc; /* light yellow */
+        height: 100vh;
+        margin: 0;
+      }
+
+      .container {
+        background: #fff9e6; /* warm yellow */
+        padding: 50px;
+        border-radius: 12px;
+        box-shadow: 0px 0px 18px rgba(255, 215, 0, 0.4); /* golden glow */
+        width: 840px; /* doubled width */
+        border: 2px solid #ffd700; /* gold border */
+      }
+
+      h2 {
+        text-align: center;
+        color: #d4af37; /* rich golden color */
+        margin-bottom: 30px;
+        font-size: 28px; /* increased font size */
+      }
+
+      label {
+        font-weight: bold;
+        display: block;
+        margin-top: 12px;
+        color: #4b3b0a; /* earthy brown */
+        font-size: 16px;
+      }
+
+      input, select {
+        width: 100%;
+        padding: 10px;
+        margin-top: 6px;
+        box-sizing: border-box;
+        border-radius: 4px;
+        border: 1px solid #ccc;
+        font-size: 15px;
+      }
+
+      button {
+        margin-top: 25px;
+        width: 100%;
+        padding: 14px;
+        background-color: #ffc107; /* rich yellow */
+        color: #000;
+        border: none;
+        font-size: 18px;
+        font-weight: bold;
+        cursor: pointer;
+      }
+
+      button:hover {
+        background-color: #e6b800;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="container">
+      <h2>JAI JAGANNATH - BADA THAKURA</h2>
+      <form id="expenseForm">
+        <label for="date">Date:</label>
+        <input type="date" id="date" name="date" required>
+
+        <label for="mainCat">Main Category:</label>
+        <select id="mainCat" name="mainCat" required>
+          <option value="Electronics Purchase">Electronics Purchase</option>
+          <option value="Gold Purchase">Gold Purchase</option>
+          <option value="House Purchase">House Purchase</option>
+          <option value="Stock Purchase">Stock Purchase</option>
+        </select>
+
+        <label for="subCat">Sub Category:</label>
+        <select id="subCat" name="subCat" required>
+          <option value="NRJD - Site 12">NRJD - Site 12</option>
+          <option value="Kempegowda Ngr Home">Kempegowda Ngr Home</option>
+          <option value="Gold Purchase">Gold Purchase</option>
+          <option value="STOCKS - Unlisted">STOCKS - Unlisted</option>
+          <option value="STOCKS - Indian">STOCKS - Indian</option>
+          <option value="STOCKS - US">STOCKS - US</option>
+        </select>
+
+        <label for="paidBy">Paid By:</label>
+        <select id="paidBy" name="paidBy" required>
+          <option value="Anu">Anu</option>
+          <option value="Krishna">Krishna</option>
+          <option value="Manamohan">Manamohan</option>
+          <option value="Sudevi">Sudevi</option>
+        </select>
+
+        <label for="paidTo">Paid To:</label>
+        <input type="text" id="paidTo" name="paidTo">
+
+        <label for="paidVia">Paid Via:</label>
+        <select id="paidVia" name="paidVia" required>
+          <option value="CC">CC</option>
+          <option value="CASH">CASH</option>
+          <option value="CHEQUE">CHEQUE</option>
+          <option value="IMPS">IMPS</option>
+          <option value="NEFT">NEFT</option>
+          <option value="RTGS">RTGS</option>
+          <option value="UPI">UPI</option>
+        </select>
+
+        <label for="txnNo">Transaction No.:</label>
+        <input type="text" id="txnNo" name="txnNo">
+
+        <label for="comment">Comment:</label>
+        <input type="text" id="comment" name="comment">
+
+        <label for="amt">Amount (₹ INR):</label>
+        <input type="number" id="amt" name="amt" step="0.01" required>
+
+        <button type="submit">Submit</button>
+      </form>
+    </div>
+
+    <script>
+      function sortDropdown(id) {
+        const select = document.getElementById(id);
+        const options = Array.from(select.options);
+        options.sort((a, b) => a.text.localeCompare(b.text));
+        select.innerHTML = '';
+        options.forEach(opt => select.appendChild(opt));
+      }
+
+      window.onload = function() {
+        sortDropdown('mainCat');
+        sortDropdown('paidBy');
+        sortDropdown('paidVia');
+      };
+
+      async function getIP() {
+        try {
+          const res = await fetch("https://api.ipify.org?format=json");
+          const data = await res.json();
+          return data.ip;
+        } catch {
+          return 'Unavailable';
+        }
+      }
+
+      document.getElementById('expenseForm').addEventListener('submit', async function(e) {
+        e.preventDefault();
+        const ip = await getIP();
+
+        const formData = {
+          date: document.getElementById('date').value,
+          mainCat: document.getElementById('mainCat').value,
+          subCat: document.getElementById('subCat').value,
+          paidBy: document.getElementById('paidBy').value,
+          paidTo: document.getElementById('paidTo').value,
+          paidVia: document.getElementById('paidVia').value,
+          txnNo: document.getElementById('txnNo').value,
+          comment: document.getElementById('comment').value,
+          amt: parseFloat(document.getElementById('amt').value),
+          userAgent: navigator.userAgent,
+          platform: navigator.platform,
+          screenWidth: screen.width,
+          screenHeight: screen.height,
+          ipAddress: ip
+        };
+
+        google.script.run.submitData(formData);
+        alert("Submitted successfully!");
+        this.reset();
+      });
+    </script>
+  </body>
+</html>
