@@ -3,12 +3,28 @@ function telegramApiRequest(method, payload) {
   const botToken = (PropertiesService.getScriptProperties().getProperty('TELEGRAM_BOT_TOKEN') || '').trim();
   if (!botToken) throw new Error('Set TELEGRAM_BOT_TOKEN in Script Properties.');
 
-  const response = UrlFetchApp.fetch(`https://api.telegram.org/bot${botToken}/${method}`, {
+  const url = `https://api.telegram.org/bot${botToken}/${method}`;
+  const options = {
     method: 'post',
     contentType: 'application/json',
     payload: JSON.stringify(payload || {}),
     muteHttpExceptions: true,
-  });
+  };
+  let response;
+  for (let attempt = 1; attempt <= 3; attempt++) {
+    try {
+      response = UrlFetchApp.fetch(url, options);
+      break;
+    } catch (err) {
+      const message = err && err.message ? String(err.message) : String(err);
+      const isTemporaryNetworkError = /address unavailable|timed out|timeout|connection|network/i.test(message);
+      if (!isTemporaryNetworkError || attempt === 3) {
+        throw new Error(`Telegram transport error: ${message.replace(botToken, '[redacted]')}`);
+      }
+      Utilities.sleep(500 * attempt);
+    }
+  }
+
   const responseCode = response.getResponseCode();
   let responseData;
   try {
@@ -121,12 +137,19 @@ function processTelegramUpdates() {
   try {
     const properties = PropertiesService.getScriptProperties();
     const previousUpdateId = Number(properties.getProperty('TELEGRAM_LAST_UPDATE_ID') || 0);
-    const updates = telegramApiRequest('getUpdates', {
-      offset: previousUpdateId + 1,
-      limit: 100,
-      timeout: 0,
-      allowed_updates: ['message'],
-    }) || [];
+    let updates;
+    try {
+      updates = telegramApiRequest('getUpdates', {
+        offset: previousUpdateId + 1,
+        limit: 100,
+        timeout: 0,
+        allowed_updates: ['message'],
+      }) || [];
+    } catch (err) {
+      if (!err || !/^Telegram transport error:/.test(err.message || '')) throw err;
+      Logger.log(`Telegram polling could not reach the API after retries: ${err.message}`);
+      return;
+    }
 
     updates.forEach(update => {
       if (Number(update.update_id) <= previousUpdateId) return;
